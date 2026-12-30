@@ -1,8 +1,10 @@
-# SwiftRecon
+# SwiftRecon — Logistics Reconciliation & Revenue Recovery
+
+[🚀 **Live Dashboard**](https://swiftrecon.streamlit.app/) · [🎥 **Watch Demo**](https://raw.githubusercontent.com/VYOM-5894/SwiftRecon/main/docs/SwiftRecon-Voiced.mp4) (2:49, narrated and captioned) · [📄 **Customer Handover**](CUSTOMER_HANDOVER.md)
+
+[![CI](https://github.com/VYOM-5894/SwiftRecon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/VYOM-5894/SwiftRecon/actions/workflows/tests.yml) [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Streamlit 1.69.0](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 
 SwiftShip operations can compare promised service, carrier scans and invoices, investigate discrepancies and record decisions. The $18,000 monthly loss in the brief is scenario context. [Verified results](docs/VERIFIED_EVIDENCE.md) measure one synthetic month.
-
-[**Watch the customer walkthrough**](https://raw.githubusercontent.com/VYOM-5894/SwiftRecon/main/docs/SwiftRecon-Voiced.mp4) · 2 min 49 sec · MP4 with narration and captions
 
 ![Local Streamlit overview](docs/overview.jpg)
 
