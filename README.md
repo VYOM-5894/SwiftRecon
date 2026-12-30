@@ -10,14 +10,14 @@ SwiftShip operations can compare promised service, carrier scans and invoices, i
 
 Open the [live demo](https://swiftrecon.streamlit.app/) in a fresh tab. Each session has its own synthetic data.
 
-| Time | What to try | What to check |
-|---|---|---|
-| 0:00–0:30 | Open **Overview**. | $9,144.31 at risk, 33 billing exceptions and 3 quarantined records. Exposure includes estimates. |
-| 0:30–1:00 | Inspect **S087** under Investigation. | Compare the last Delta scan with the delivery promise. The $476.95 estimate stays out of the customer email. |
-| 1:00–1:30 | In **Exception Explorer**, filter to **Billing overcharge**. Review S098, copy the dispute or download the draft, then escalate with a note. | The cancelled order has a $316 invoice. No email is sent. |
-| 1:30–2:00 | In **Data Ingestion**, select **Simulate dirty feed** twice. | The first run adds $359.22 in exposure. The repeat adds nothing. |
-| 2:00–2:30 | In **Quarantine Center**, find the ID for **BADTIME**. Replace `oops` with `2026-11-05` in the sample timestamp. Validate and replay. | Compare the original and corrected records in **Resolved history**. |
-| 2:30–3:00 | Check **Audit Trail**, then open **Reset Demo** in the sidebar and choose **Restore sample data**. | Find the escalation and replay before resetting. Confirm the original totals return. |
+| What to try | What to check |
+|---|---|
+| Open **Overview**. | $9,144.31 at risk, 33 billing exceptions and 3 quarantined records. Exposure includes estimates. |
+| Inspect **S087** under Investigation. | Compare the last Delta scan with the delivery promise. The $476.95 estimate stays out of the customer email. |
+| In **Exception Explorer**, filter to **Billing overcharge**. Review S098, copy the dispute or download the draft, then escalate with a note. | The cancelled order has a $316 invoice. No email is sent. |
+| In **Data Ingestion**, select **Simulate dirty feed** twice. | The first run adds $359.22 in exposure. The repeat adds nothing. |
+| In **Quarantine Center**, find the ID for **BADTIME**. Replace `oops` with `2026-11-05` in the sample timestamp. Validate and replay. | Compare the original and corrected records in **Resolved history**. |
+| Check **Audit Trail**, then open **Reset Demo** in the sidebar and choose **Restore sample data**. | Find the escalation and replay before resetting. Confirm the original totals return. |
 
 ![Local Streamlit overview](docs/overview.jpg)
 
