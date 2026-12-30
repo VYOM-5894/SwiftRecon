@@ -2,6 +2,8 @@
 
 SwiftShip operations can compare promised service, carrier scans and invoices, investigate discrepancies and record decisions. The $18,000 monthly loss in the brief is scenario context. [Verified results](docs/VERIFIED_EVIDENCE.md) measure one synthetic month.
 
+[**Watch the customer walkthrough**](https://raw.githubusercontent.com/VYOM-5894/SwiftRecon/main/docs/SwiftRecon-Voiced.mp4) · 2 min 49 sec · MP4 with narration and captions
+
 ![Local Streamlit overview](docs/overview.jpg)
 
 ## Run locally
