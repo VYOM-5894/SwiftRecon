@@ -1,0 +1,74 @@
+# SwiftRecon
+
+SwiftShip operations can compare promised service, carrier scans and invoices, investigate discrepancies and record decisions. The $18,000 monthly loss in the brief is scenario context. [Verified results](docs/VERIFIED_EVIDENCE.md) measure one synthetic month.
+
+![Local Streamlit overview](docs/overview.jpg)
+
+## Run locally
+
+From the repository root with Python 3.13, create and activate an environment.
+
+Windows PowerShell
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Linux or macOS
+
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+```
+
+Then on either platform
+
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The first launch initializes swift.db. For a clean run stop the server and rename the database as a backup or set SWIFT_DB to a fresh filename. Never upload real customer information.
+
+## Investigate
+
+Filter Exception Explorer to Billing overcharge and select S007:bill-I007. Compare the ERP rate to invoice I007 and inspect B6 separately. Copy the dispute draft. Escalate with a note and review Audit Trail. Reset filters and open S087:sla for the shipment update. Test Simulate dirty feed twice in Data Ingestion. The second click adds nothing.
+
+## Design
+
+```mermaid
+flowchart LR
+  A[ERP CSV + tracking JSON + ledger CSV] --> B[Pydantic validation]
+  B --> C[SQLite raw and canonical records]
+  B --> D[Quarantine]
+  D -->|Replay| B
+  C --> E[Python Decimal reconciliation]
+  E --> F[Exposure ledger]
+  F --> G[Streamlit + Pandas + Plotly]
+  G --> H[Audit log]
+```
+
+Seed 894 generates 100 orders, 373 incoming scans and 123 ledger rows across four carriers in November 2026. See [data dictionary](docs/DATA_DICTIONARY.md), [architecture](docs/ARCHITECTURE.md), [rules](docs/BUSINESS_RULES.md) and [source-level checks](tests/test_source_audit.py). Gross USD risk combines distinct billing discrepancies, assumed credits, trace costs and unmatched freight. Decimal rounds half up to cents. Closing a case does not deduct its exposure.
+
+## Verify
+
+```sh
+python generate_seed.py
+python -m pytest -q
+ruff check .
+python evidence.py
+```
+
+The generator rewrites bundled fixtures. Evidence runs tests and reconciles an isolated database. The included GitHub Actions workflow is configured to run lint and tests on pushes and pull requests.
+
+## Streamlit Community Cloud
+
+Use the repository branch containing app.py, set the entry point to app.py and choose Python 3.13. The bundled synthetic feeds initialize automatically. No API key or database credentials are needed. Confirm public visibility and check the app in a signed-out browser.
+
+## Operating limits
+
+- Use fictional records only. Visitors share the same database and can change case statuses, upload data and replay corrections. Operator labels do not verify identity.
+- SQLite can reset during hosting restarts or redeployment. Concurrent writes serialize and open sessions may need a refresh.
+- The November 2026 snapshot assumes one shipment per order. Rates, penalties and trace costs are demonstration assumptions. Gross exposure includes resolved cases. Credits require separate evidence.
+- Production use requires access controls, durable storage, verified contracts and authenticated ERP, billing and carrier integrations.

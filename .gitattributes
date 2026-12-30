@@ -1,0 +1,5 @@
+# Keep private submission preparation notes out of the release archive.
+PROGRESS.md export-ignore
+docs/ENGINEERING_REVIEW.md export-ignore
+docs/HANDOVER_WRITING_GUIDE.md export-ignore
+docs/INTERVIEW_GUIDE.md export-ignore

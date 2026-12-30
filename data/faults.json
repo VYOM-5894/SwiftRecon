@@ -1,0 +1,48 @@
+{
+  "duplicates": [
+    "S001",
+    "E1-0",
+    "I001"
+  ],
+  "conflict": [
+    "E1-1",
+    "L0",
+    "L4",
+    "L8",
+    "M"
+  ],
+  "invalid": [
+    "BAD",
+    "BADTIME",
+    "BADAMT"
+  ],
+  "orphans": [
+    "X",
+    "Y"
+  ],
+  "late": [
+    "S005"
+  ],
+  "stalled": [
+    "S081"
+  ],
+  "overdue": [
+    "S090"
+  ],
+  "cancelled": [
+    "S096"
+  ],
+  "excess": [
+    "I007"
+  ],
+  "duplicate_charge": [
+    "B0"
+  ],
+  "reordered": [
+    "E1-1"
+  ],
+  "mixed": [
+    "I010",
+    "S001"
+  ]
+}
