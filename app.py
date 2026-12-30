@@ -1,7 +1,9 @@
 import json
+import os
 from decimal import Decimal
 from html import escape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 import streamlit as st
@@ -19,7 +21,7 @@ from swiftrecon.ingest import (
     seed,
 )
 from swiftrecon.ops import act, dirty, options, replay
-from swiftrecon.report import details, impact, verified
+from swiftrecon.report import details, export_email, impact, verified
 
 st.set_page_config(page_title="SwiftRecon", layout="wide")
 st.html((Path(__file__).parent / "swiftrecon/dashboard.css").read_text(encoding="utf8"))
@@ -29,7 +31,40 @@ def load_batch(d, feeds):
     return ingest(d, feeds, reconcile_batch=reconcile)
 
 
-d = connect()
+copy_email = st.components.v2.component(
+    "copy_email",
+    html='<button type="button">Copy Email</button>',
+    css="""button {font:inherit; color:inherit; background:transparent; border:1px solid #94a3b8; border-radius:8px; padding:0.45rem 1rem; cursor:pointer}
+    button:hover {border-color:currentColor}""",
+    js="""export default function({parentElement, data}) {
+        const button = parentElement.querySelector('button');
+        button.textContent = 'Copy Email';
+        button.onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(data);
+                button.textContent = 'Copied';
+            } catch {
+                button.textContent = 'Select the draft above to copy';
+            }
+        };
+        return () => { button.onclick = null; };
+    }""",
+)
+
+
+def reset_demo():
+    st.session_state.clear()
+    st.session_state.workspace_page = "Overview"
+    st.session_state.notice = "Demo reset to the original synthetic records."
+
+
+demo = not os.getenv("SWIFT_DB")
+if demo:
+    if "workspace_dir" not in st.session_state:
+        st.session_state.workspace_dir = TemporaryDirectory(prefix="swiftrecon-")
+    d = connect(Path(st.session_state.workspace_dir.name) / "demo.db")
+else:
+    d = connect()
 if not d.execute("select 1 from ingestion_batches").fetchone():
     load_batch(d, seed())
 data = groups(d)
@@ -46,12 +81,22 @@ pages = [
 with st.sidebar:
     st.header(":material/local_shipping: SwiftRecon")
     st.caption("SWIFTSHIP   /   OPERATIONS")
-    page = st.radio("Workspace", pages, label_visibility="collapsed")
+    page = st.radio(
+        "Workspace", pages, label_visibility="collapsed", key="workspace_page"
+    )
     st.divider()
     st.badge("Synthetic demo", color="orange")
-    st.caption(
-        "Shared workspace · Use fictional data only. Changes are visible to other visitors."
-    )
+    if demo:
+        st.caption(
+            "Your session only. Reloading starts fresh. Use fictional data only."
+        )
+        with st.expander("Reset Demo"):
+            st.caption("Discard this session’s imports, corrections and audit history.")
+            st.button("Restore sample data", on_click=reset_demo)
+    else:
+        st.caption(
+            "Configured database · Changes persist and may be visible to other users."
+        )
 st.title("Risk overview" if page == pages[0] else page)
 st.html(
     f'<div class="period">SwiftShip Logistics &nbsp; / &nbsp; {stamp(R["as_of"])} &nbsp; / &nbsp; USD</div>'
@@ -146,6 +191,18 @@ def investigate(x):
         st.subheader("Communication")
         st.badge("Verified draft · copy to send", color="green")
         st.code(pair[1], language=None, wrap_lines=True)
+        with st.container(horizontal=True):
+            copy_email(data=pair[1], width=160)
+            st.download_button(
+                "Download .eml",
+                export_email(pair[1]),
+                file_name=f"{x['order_id']}-draft.eml",
+                mime="message/rfc822",
+                on_click="ignore",
+            )
+        st.caption(
+            "Review the draft and add the recipient in your email client. SwiftRecon does not send email."
+        )
     if options(x):
         st.subheader("Case actions")
         note = st.text_input(

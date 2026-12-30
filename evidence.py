@@ -29,6 +29,8 @@ with TemporaryDirectory() as tmp:
     tests = f"{len(cases)} tests passed. Regenerate with `python evidence.py`."
 
 checks = [
+    ("Session isolation and reset", "test_separate_sessions_and_reset"),
+    ("Email draft export and verification", "test_templates"),
     (
         "Repeat imports and reordered records",
         "test_load",
@@ -112,7 +114,7 @@ for t in [BILL, SLA]:
     x = next(x for x in rows if x["type"] == t)
     lines.append("## Draft · " + t + "\n\n" + details(x, data[x["order_id"]])[1])
 lines.append(
-    "## Scope\n\nLocal ingestion, reconciliation, filtered investigation, drafts, replay, simulation and audited decisions. See [policies](BUSINESS_RULES.md) for synthetic assumptions. Shared SQLite and manual uploads require persistent storage, authenticated operators, validated contracts and ERP/carrier connectors before production."
+    "## Scope\n\nLocal ingestion, reconciliation, filtered investigation, email export, replay, simulation, demo reset and audited decisions. See [policies](BUSINESS_RULES.md) for synthetic assumptions. Demo sessions use temporary SQLite files. Production requires persistent storage, authenticated operators, validated contracts and ERP/carrier connectors."
 )
 Path("docs/VERIFIED_EVIDENCE.md").write_text("\n\n".join(lines), encoding="utf8")
 print(*lines[:6], sep="\n")

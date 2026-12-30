@@ -6,6 +6,19 @@
 
 SwiftShip operations can compare promised service, carrier scans and invoices, investigate discrepancies and record decisions. The $18,000 monthly loss in the brief is scenario context. [Verified results](docs/VERIFIED_EVIDENCE.md) measure one synthetic month.
 
+## Evaluate SwiftRecon in three minutes
+
+Open the [live demo](https://swiftrecon.streamlit.app/) in a fresh tab. Each session has its own synthetic data.
+
+| Time | What to try | What to check |
+|---|---|---|
+| 0:00–0:30 | Open **Overview**. | $9,144.31 at risk, 33 billing exceptions and 3 quarantined records. Exposure includes estimates. |
+| 0:30–1:00 | Inspect **S087** under Investigation. | Compare the last Delta scan with the delivery promise. The $476.95 estimate stays out of the customer email. |
+| 1:00–1:30 | In **Exception Explorer**, filter to **Billing overcharge**. Review S098, copy the dispute or download the draft, then escalate with a note. | The cancelled order has a $316 invoice. No email is sent. |
+| 1:30–2:00 | In **Data Ingestion**, select **Simulate dirty feed** twice. | The first run adds $359.22 in exposure. The repeat adds nothing. |
+| 2:00–2:30 | In **Quarantine Center**, find the ID for **BADTIME**. Replace `oops` with `2026-11-05` in the sample timestamp. Validate and replay. | Compare the original and corrected records in **Resolved history**. |
+| 2:30–3:00 | Check **Audit Trail**, then open **Reset Demo** in the sidebar and choose **Restore sample data**. | Find the escalation and replay before resetting. Confirm the original totals return. |
+
 ![Local Streamlit overview](docs/overview.jpg)
 
 ## Run locally
@@ -35,7 +48,7 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-The first launch initializes swift.db. For a clean run stop the server and rename the database as a backup or set SWIFT_DB to a fresh filename. Never upload real customer information.
+By default, each browser session gets a temporary SQLite database. Reloading starts a new session. For a persistent local workspace, set `SWIFT_DB` to a database file before starting Streamlit. This shares the file across sessions and disables demo reset. Leave it unset on the public demo. Never upload real customer information.
 
 ## Investigate
 
@@ -74,7 +87,7 @@ Use the repository branch containing app.py, set the entry point to app.py and c
 
 ## Operating limits
 
-- Use fictional records only. Visitors share the same database and can change case statuses, upload data and replay corrections. Operator labels do not verify identity.
-- SQLite can reset during hosting restarts or redeployment. Concurrent writes serialize and open sessions may need a refresh.
+- Use fictional records only. Operator labels do not verify identity. Demo history lasts only for the session and can be lost on reset, reload or hosting restart.
+- Copy Email requires browser clipboard access. Downloaded drafts omit the recipient address. Review the message and add the recipient in your email client.
 - The November 2026 snapshot assumes one shipment per order. Rates, penalties and trace costs are demonstration assumptions. Gross exposure includes resolved cases. Credits require separate evidence.
 - Production use requires access controls, durable storage, verified contracts and authenticated ERP, billing and carrier integrations.

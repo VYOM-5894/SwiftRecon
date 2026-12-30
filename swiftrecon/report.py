@@ -1,5 +1,24 @@
+from datetime import UTC, datetime
+from email.message import EmailMessage
+from email.policy import SMTP
+
 from .database import R
 from .engine import BILL, SLA, STALL, groups, ledger, trusted_events, usd
+
+
+def mail_time(value):
+    return (
+        datetime.fromisoformat(value).astimezone(UTC).strftime("%d %B %Y at %H:%M UTC")
+    )
+
+
+def export_email(draft):
+    subject, body = draft.split("\n\n", 1)
+    msg = EmailMessage(policy=SMTP)
+    msg["Subject"] = subject.removeprefix("Subject: ")
+    msg["X-Unsent"] = "1"
+    msg.set_content(body)
+    return msg.as_bytes()
 
 
 def explanation(x, delivered, last, promise):
@@ -66,18 +85,33 @@ Hello {x["carrier"]} billing team,
 
 For order {o}, we received invoice {inv} against a shipping rate of {rate} (USD equivalents). Our records show: {x["reason"]}. {x["rule"]}. We dispute {usd(x["cents"])}.
 
-Please issue a credit or share supporting shipment evidence for review.
+Please issue a credit or send the shipment documents and an explanation of the charge so we can review it with you.
 
+Kind regards,
 SwiftShip Billing"""
     elif x["type"] in (STALL, SLA):
+        name = " ".join(erp["customer_name"].split())
+        carrier = x["carrier"]
+        if actual != "unavailable":
+            update = f"We’re sorry your order arrived late. {carrier} recorded delivery on {mail_time(actual)}. We’ll review your service agreement and follow up about any applicable credit."
+        else:
+            update = (
+                f"{carrier} reported a delay on {mail_time(scan)}."
+                if status == "Delayed"
+                else f"The last scan from {carrier} showed “{status}” on {mail_time(scan)}."
+                if last
+                else f"We haven’t received a matching tracking scan from {carrier}."
+            )
+            update += f" We don’t yet have delivery confirmation.\n\nWe’re sorry for the uncertainty. We’ll ask {carrier} for proof of delivery or the shipment’s current location and share the next verified update with you."
         mail = f"""Subject: Shipment update for {o}
 
-Hello,
+Hello {name},
 
-We’re checking the delivery of order {o}. The promised time was {promise}. Our last carrier update was {status} at {scan}. Delivery scan: {actual}.
+Your order {o} was scheduled for delivery on {mail_time(promise)}.
 
-{"We will review your service terms and follow up about any applicable credit." if actual != "unavailable" else "We will request a trace from the carrier and contact you when we have a verified update."}
+{update}
 
+Kind regards,
 SwiftShip Operations"""
     return text, mail
 

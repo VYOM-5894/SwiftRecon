@@ -72,8 +72,9 @@ def test_source_to_ledger():
         assert b["invoice_id"] in text
         assert f"Invoice {b['invoice_id']} for ${b['amount']}.00" in text
         assert f"Contract ${orders[o]['contracted_shipping_rate']}.00" in text
-        assert o in mail and "2026-11-20T12:00:00+00:00" in mail
-    assert "2026-11-10T08:00:00+00:00" in details(actual[0], data["S087"])[1]
+        assert o in mail and "20 November 2026 at 12:00 UTC" in mail
+        assert orders[o]["customer_name"] in mail and orders[o]["carrier_code"] in mail
+    assert "10 November 2026 at 08:00 UTC" in details(actual[0], data["S087"])[1]
     carrier = next(x for x in actual if x["type"] == "Billing overcharge")
     draft = details(carrier, data[carrier["order_id"]])[1]
     for token in ("S098", "I098", "Cobalt", "$316.00", "$120.00", "dispute $316.00"):

@@ -23,9 +23,11 @@ def db():
         ("S098:bill-I098", "for $316.00"),
         ("S098:bill-I098", "dispute $316.00"),
         ("S098:bill-I098", "$120.00"),
-        ("S087:sla", "2026-11-10T08:00:00"),
-        ("S087:sla", "2026-11-20T12:00:00"),
-        ("S075:sla", "Delivery scan: 2026"),
+        ("S087:sla", "10 November 2026 at 08:00 UTC"),
+        ("S087:sla", "20 November 2026 at 12:00 UTC"),
+        ("S087:sla", "Partner 87"),
+        ("S087:sla", "Delta"),
+        ("S075:sla", "23 November 2026 at 08:00 UTC"),
     ],
 )
 def test_reject_altered_draft(db, key, field):
@@ -50,7 +52,7 @@ def test_diagnosis_uses_event_time_and_contract(db):
         assert (
             "after the deadline" if order == "S093" else "before the deadline"
         ) in text
-        assert "2026-11-20T12:00:00" in mail
+        assert "20 November 2026 at 12:00 UTC" in mail
 
 
 def test_impact_tracks_ids_even_when_total_unchanged(db):
