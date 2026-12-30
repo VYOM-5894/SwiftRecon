@@ -9,9 +9,17 @@ import streamlit as st
 from swiftrecon.dashboard import fact, overview, stamp
 from swiftrecon.database import KEY, R, connect
 from swiftrecon.engine import BILL, NEXT, groups, ledger, reconcile, usd
-from swiftrecon.ingest import decode_json, ingest, money, normalize, parse, seed
+from swiftrecon.ingest import (
+    batch_id,
+    decode_json,
+    ingest,
+    money,
+    normalize,
+    parse,
+    seed,
+)
 from swiftrecon.ops import act, dirty, options, replay
-from swiftrecon.report import details, verified
+from swiftrecon.report import details, impact, verified
 
 st.set_page_config(page_title="SwiftRecon", layout="wide")
 st.html((Path(__file__).parent / "swiftrecon/dashboard.css").read_text(encoding="utf8"))
@@ -50,11 +58,39 @@ st.html(
 )
 if "notice" in st.session_state:
     st.success(st.session_state.pop("notice"))
+if "receipt" in st.session_state:
+    before, after, changes, counts, errors = st.session_state.pop("receipt")
+    with st.container(border=True):
+        st.subheader("Workspace impact")
+        a, b, c = st.columns(3)
+        a.metric("Before", usd(before))
+        b.metric("After", usd(after))
+        c.metric("Exposure change", usd(after - before))
+        st.caption(
+            "Gross exposure across all cases, including resolved cases. A decrease does not establish recovery."
+        )
+        if counts:
+            st.table(pd.DataFrame([counts]).rename(columns=str.title))
+        for qid, reason in errors:
+            st.warning(f"Quarantine Center · Q{qid} · {reason}")
+        if changes:
+            st.dataframe(
+                pd.DataFrame(changes),
+                hide_index=True,
+                column_config={"Exception": st.column_config.TextColumn(width=210)},
+            )
+        else:
+            st.info("No exceptions changed.")
 
 
 def refresh(msg):
     st.session_state.notice = msg
     st.rerun()
+
+
+def show_result(message, counts=None, errors=()):
+    st.session_state.receipt = (*impact(allrows, ledger(d)), counts, errors)
+    refresh(message)
 
 
 def investigate(x):
@@ -64,8 +100,23 @@ def investigate(x):
     st.html(f"""<div class="case"><b>{escape(x["order_id"])} · {escape(x["type"])} · {usd(x["cents"])}</b>
     <small>{escape(x["carrier"])} &nbsp; / &nbsp; {escape(x["tier"])} &nbsp; / &nbsp; {x["status"]} &nbsp; / &nbsp; {x["confidence"]}</small>
     {escape(x["reason"])} · {escape(x["rule"])}<br><strong>{escape(NEXT[x["type"]])}</strong></div>""")
-    with st.expander("Full diagnosis and calculation"):
+    with st.container(border=True):
+        st.markdown("**Evidence and calculation**")
         st.text(pair[0])
+        if x["confidence"] == "Unquantified":
+            st.caption(
+                "No defensible dollar estimate. This case adds nothing to gross exposure."
+            )
+        elif x["category"] == "Billing":
+            st.caption(
+                "Calculated from invoice and contract rules. Verify against payments before claiming savings."
+            )
+        elif x["confidence"] == "Estimated":
+            st.caption(
+                "Policy estimate only. Service credits and staff tracing costs are separate."
+            )
+        with st.expander("Source identifiers"):
+            st.json(x["refs"])
     proof = st.container(key="proof")
     for col, t, title in zip(
         proof.columns(3),
@@ -201,8 +252,10 @@ elif page == pages[2]:
         k = st.selectbox("Quarantine ID", q.quarantine_id.tolist())
         rec = q[q.quarantine_id == k].iloc[0]
         st.error(rec.exact_error_reason)
-        st.code(rec.raw_payload, language="json", wrap_lines=True)
-        text = st.text_area(
+        original, correction = st.columns(2)
+        original.markdown("**Original record**")
+        original.code(rec.raw_payload, language="json", wrap_lines=True)
+        text = correction.text_area(
             "Corrected JSON",
             rec.corrected_payload or rec.raw_payload,
             height=240,
@@ -216,11 +269,35 @@ elif page == pages[2]:
         if st.button("Replay correction"):
             result = replay(d, k, text)
             if result == "Resolved":
-                refresh("Correction applied")
+                show_result(f"Q{k} resolved · see Resolved history and Audit Trail")
             else:
                 st.error(result)
     with st.expander("Resolved history"):
-        st.dataframe(pd.read_sql("select * from quarantine where status='Resolved'", d))
+        history = pd.read_sql(
+            "select * from quarantine where status='Resolved' order by resolved_at desc",
+            d,
+        )
+        st.dataframe(history, hide_index=True)
+        if not history.empty:
+            resolved = st.selectbox(
+                "Compare resolved record", history.quarantine_id.tolist()
+            )
+            item = history[history.quarantine_id == resolved].iloc[0]
+            for col, title, payload in zip(
+                st.columns(2),
+                ["Original", "Replayed"],
+                [item.raw_payload, item.corrected_payload],
+                strict=True,
+            ):
+                col.markdown(f"**{title}**")
+                col.code(payload, language="json", wrap_lines=True)
+            st.table(
+                pd.read_sql(
+                    "select created_at, actor, previous, current, notes from audit_log where subject=? order by action_id",
+                    d,
+                    params=(f"Q{resolved}",),
+                )
+            )
 elif page == pages[3]:
     if st.button("Load demo dataset"):
         refresh(str(load_batch(d, seed())))
@@ -237,12 +314,23 @@ elif page == pages[3]:
                 )
             )
         )
+    st.caption(
+        "Simulate a renamed ERP column (promised_date), duplicate and out-of-order scans, an invalid timestamp, an orphan and a freight discrepancy. Repeating the same batch is safe."
+    )
     if st.button("Simulate dirty feed"):
-        counts = load_batch(d, dirty())
-        after = ledger(d)
-        delta = sum(x["cents"] for x in after) - sum(x["cents"] for x in allrows)
-        changes = sum(x not in allrows for x in after)
-        refresh(f"{counts} · {changes} new or updated exceptions · change {usd(delta)}")
+        feeds = dirty()
+        counts = load_batch(d, feeds)
+        errors = d.execute(
+            "select quarantine_id, exact_error_reason from quarantine where ingestion_batch_id=? and status='Open'",
+            (batch_id(feeds),),
+        ).fetchall()
+        show_result(
+            "Simulation complete"
+            if counts["received"]
+            else "Simulation already loaded · duplicate batch skipped",
+            counts,
+            [tuple(e) for e in errors],
+        )
     for b in d.execute("select * from ingestion_batches order by rowid desc"):
         st.caption(b["created_at"] + " · " + b["id"][:12])
         st.table(pd.DataFrame([json.loads(b["summary"])]))

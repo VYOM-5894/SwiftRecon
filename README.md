@@ -1,6 +1,6 @@
 # SwiftRecon — Logistics Reconciliation & Revenue Recovery
 
-[🚀 **Live Dashboard**](https://swiftrecon.streamlit.app/) · [🎥 **Watch Demo**](https://raw.githubusercontent.com/VYOM-5894/SwiftRecon/main/docs/SwiftRecon-Voiced.mp4) (2:49, narrated and captioned) · [📄 **Customer Handover**](CUSTOMER_HANDOVER.md)
+[🚀 **Live Dashboard**](https://swiftrecon.streamlit.app/) · [🎥 **Watch Demo**](https://raw.githubusercontent.com/VYOM-5894/SwiftRecon/main/docs/SwiftRecon-Voiced.mp4) (2:49, captioned MP4 with narration, may download) · [📄 **Customer Handover**](CUSTOMER_HANDOVER.md)
 
 [![CI](https://github.com/VYOM-5894/SwiftRecon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/VYOM-5894/SwiftRecon/actions/workflows/tests.yml) [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Streamlit 1.69.0](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 
@@ -9,6 +9,8 @@ SwiftShip operations can compare promised service, carrier scans and invoices, i
 ![Local Streamlit overview](docs/overview.jpg)
 
 ## Run locally
+
+After setup, run `python evidence.py` to run the full test suite and regenerate the [verification report](docs/VERIFIED_EVIDENCE.md) from a fresh in-memory dataset. This leaves your dashboard data untouched.
 
 From the repository root with Python 3.13, create and activate an environment.
 

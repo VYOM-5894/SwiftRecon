@@ -90,15 +90,15 @@ def overview(rows, data, filters, count):
         )
         e.metric("Quarantined", count, border=True)
     badges = "".join(
-        f'<span><i style="background:{color}"></i>{k} <b>{usd(classes.get(k, 0))}</b></span>'
-        for k, color in [
-            ("Confirmed", "#bf3945"),
-            ("Estimated", "#cb810f"),
-            ("Unverified", "#6582ab"),
+        f'<span><i style="background:{color}"></i>{label} <b>{usd(classes.get(k, 0))}</b></span>'
+        for k, label, color in [
+            ("Confirmed", "Flagged billing", "#bf3945"),
+            ("Estimated", "Estimated costs", "#cb810f"),
+            ("Unverified", "Unverified payable", "#6582ab"),
         ]
     )
     st.html(
-        f'<div class="split">{badges}<span>Gross exposure includes resolved cases</span></div>'
+        f'<div class="split">{badges}<span>{sum(x["confidence"] == "Unquantified" for x in rows)} unpriced</span><span>Gross exposure includes resolved cases</span></div>'
     )
     if not rows:
         return

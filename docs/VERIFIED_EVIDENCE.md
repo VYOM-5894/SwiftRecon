@@ -8,7 +8,23 @@ Through 2026-11-30T23:59:59+00:00. Fresh seed only. No realized savings measured
 
 {'SLA breach': 31, 'Billing overcharge': 33, 'Orphan or conflict': 7, 'Stalled shipment': 8}
 
-19 passed in 5.71s
+31 tests passed. Regenerate with `python evidence.py`.
+
+## Automated verification
+
+| Check | Passing cases | Test evidence |
+|---|---:|---|
+| Repeat imports and reordered records | 2 | [`test_load`](../tests/test_core.py), [`test_reordered_repeat_and_orphan_match`](../tests/test_review.py) |
+| Carrier, tier and exception totals | 1 | [`test_priority_and_breakdowns`](../tests/test_regression.py) |
+| Independent source amounts, currencies and cancelled orders | 2 | [`test_numeric_euro`](../tests/test_review.py), [`test_source_to_ledger`](../tests/test_source_audit.py) |
+| Event chronology, cutoff and tolerance boundaries | 2 | [`test_boundaries`](../tests/test_engine.py), [`test_cutoff_and_wrong_carrier`](../tests/test_review.py) |
+| Double counting and unpriced exceptions | 1 | [`test_rolled_up_amounts_do_not_double_count`](../tests/test_traceability.py) |
+| Top three diagnoses | 1 | [`test_diagnosis_uses_event_time_and_contract`](../tests/test_traceability.py) |
+| Altered email fields rejected | 9 | [`test_reject_altered_draft`](../tests/test_traceability.py) |
+| Simulation, replay, identity and audit history | 4 | [`test_actions`](../tests/test_ops.py), [`test_dirty`](../tests/test_ops.py), [`test_replay_identity`](../tests/test_review.py), [`test_replay`](../tests/test_ops.py) |
+| Filtered dashboard and replay comparison | 1 | [`test_filters_and_actions`](../tests/test_review.py) |
+
+Identical re-import accepted 0 additional records. The ledger stayed unchanged. 95 orders count toward the SLA rate. Cancelled orders are excluded. Gross exposure includes resolved cases. An unpriced case contributes no dollars. Estimated service credits and tracing costs represent separate expenses.
 
 ## Category
 
@@ -73,21 +89,21 @@ Through 2026-11-30T23:59:59+00:00. Fresh seed only. No realized savings measured
 S087 · Delta · Enterprise — Promise passed without delivery scan.
 Promised 2026-11-20T12:00:00+00:00. Delivered unavailable. Last scan Delayed at 2026-11-10T08:00:00+00:00.
 Invoice I087 for $150.00. Contract $150.00. Estimated exposure $476.95 ($9,539.00 × 5%).
-Underlying cause unverified. Review the service credit and contact the customer.
+The last scan was at or before the deadline. No trusted delivery scan confirms arrival by the reporting cutoff. The shipment may still be in transit or a scan may be missing. Dispatch: ask Delta for proof of delivery or a current location. Customer Support: share the verified update.
 
 {"invoices": ["I087"], "orders": ["S087"], "tracking_events": ["E87-0", "E87-1", "E87-2"]}
 
 S093 · Beacon · Enterprise — Promise passed without delivery scan.
 Promised 2026-11-20T12:00:00+00:00. Delivered unavailable. Last scan Delayed at 2026-11-30T08:00:00+00:00.
 Invoice I093 for $100.00. Contract $100.00. Estimated exposure $417.60 ($8,352.00 × 5%).
-Underlying cause unverified. Review the service credit and contact the customer.
+The latest scan came after the deadline. No trusted delivery scan confirms arrival by the reporting cutoff. The shipment may still be in transit or a scan may be missing. Dispatch: ask Beacon for proof of delivery or a current location. Customer Support: share the verified update.
 
 {"invoices": ["I093"], "orders": ["S093"], "tracking_events": ["E93-0", "E93-1", "E93-2"]}
 
 S081 · Beacon · Enterprise — Promise passed without delivery scan.
 Promised 2026-11-20T12:00:00+00:00. Delivered unavailable. Last scan Delayed at 2026-11-10T08:00:00+00:00.
 Invoice I081 for $100.00. Contract $100.00. Estimated exposure $359.40 ($7,188.00 × 5%).
-Underlying cause unverified. Review the service credit and contact the customer.
+The last scan was at or before the deadline. No trusted delivery scan confirms arrival by the reporting cutoff. The shipment may still be in transit or a scan may be missing. Dispatch: ask Beacon for proof of delivery or a current location. Customer Support: share the verified update.
 
 {"invoices": ["I081"], "orders": ["S081"], "tracking_events": ["E81-0", "E81-1", "E81-2"]}
 
@@ -109,7 +125,7 @@ Subject: Shipment update for S087
 
 Hello,
 
-We’re sorry for the delay with order S087. The promised time was 2026-11-20T12:00:00+00:00. Our last carrier update was Delayed at 2026-11-10T08:00:00+00:00. Delivery scan: unavailable.
+We’re checking the delivery of order S087. The promised time was 2026-11-20T12:00:00+00:00. Our last carrier update was Delayed at 2026-11-10T08:00:00+00:00. Delivery scan: unavailable.
 
 We will request a trace from the carrier and contact you when we have a verified update.
 

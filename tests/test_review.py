@@ -97,7 +97,14 @@ def test_filters_and_actions(monkeypatch, tmp_path):
     button("Mark Resolved")
     a.radio[0].set_value("Data Ingestion").run()
     button("Simulate dirty feed")
+    assert a.metric[0].value == "$9,144.31"
+    assert a.metric[1].value == "$9,503.53"
+    assert a.metric[2].value == "$359.22"
+    assert len(a.dataframe[0].value) == 3
+    assert any("timestamp" in w.value for w in a.warning)
     button("Simulate dirty feed")
+    assert a.metric[2].value == "$0.00"
+    assert "duplicate batch skipped" in a.success[0].value
     a.radio[0].set_value("Quarantine Center").run()
     d = connect(path)
     assert d.execute("select count(*) from audit_log").fetchone()[0] == 3
@@ -109,6 +116,10 @@ def test_filters_and_actions(monkeypatch, tmp_path):
     a.text_area[0].input(a.text_area[0].value.replace("oops", "2026-11-05")).run()
     button("Validate")
     button("Replay correction")
+    assert a.metric[1].label == "After"
+    assert "Resolved history" in a.expander[-1].label
+    assert any("oops" in code.value for code in a.code)
+    assert any("2026-11-05" in code.value for code in a.code)
     assert (
         d.execute(
             "select status from quarantine where quarantine_id=?", (k,)

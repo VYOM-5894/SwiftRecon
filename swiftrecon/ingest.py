@@ -221,8 +221,12 @@ def accept(d, t, row):
     return "accepted"
 
 
+def batch_id(feeds):
+    return hashlib.sha256(dump(feeds).encode()).hexdigest()
+
+
 def ingest(d, feeds, *, reconcile_batch=None):
-    batch = hashlib.sha256(dump(feeds).encode()).hexdigest()
+    batch = batch_id(feeds)
     counts = {
         "received": 0,
         "accepted": 0,
